@@ -4,7 +4,13 @@ import { initDatabase } from './database/db';
 import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import { loginUser, registerUser } from './controllers/auth';
-import { createTask, getSingleTask, getTasks } from './controllers/tasks';
+import {
+  createTask,
+  deleteTask,
+  getSingleTask,
+  getTasks,
+  updateTask,
+} from './controllers/tasks';
 
 import { z } from 'zod';
 import { zValidator } from '@hono/zod-validator';
@@ -54,6 +60,10 @@ app.post('/tasks', auth, zValidator('json', tasksSchema), c =>
 );
 app.get('/tasks', auth, c => getTasks(c, db));
 app.get('/tasks/:id', auth, c => getSingleTask(c, db));
+app.put('/tasks/:id', auth, zValidator('json', tasksSchema), c =>
+  updateTask(c, db)
+);
+app.delete('/tasks/:id', auth, c => deleteTask(c, db));
 
 app.get('/db-test', c => {
   const result = db.query('SELECT sqlite_version()').get();

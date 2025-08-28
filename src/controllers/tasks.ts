@@ -116,3 +116,37 @@ export async function updateTask(c: Context, db: Database) {
     return c.json({ error: 'Internal server error' }, 500);
   }
 }
+
+export async function deleteTask(c: Context, db: Database) {
+  const userId = c.get('jwtPayload').userId;
+  const userRole = c.get('jwtPayload').role;
+  if (!userId) {
+    return c.json(
+      {
+        message: 'Unauthenticated!! only authenticated user can delete a task',
+      },
+      403
+    );
+  }
+  if (userRole !== 'admin') {
+    return c.json(
+      { message: "Unauthorized!! you can't delete this task task" },
+      403
+    );
+  }
+
+  try {
+    const taskid = c.req.param('id');
+    const task = db
+      .query('DELETE FROM tasks WHERE id = ? RETURNING *')
+      .get(taskid) as Task | undefined;
+
+    if (!task) {
+      return c.json({ error: 'Task not found' }, 404);
+    }
+    return c.json({ message: 'Task deleted successfully', task }, 200);
+  } catch (error) {
+    console.log(error);
+    return c.json({ error: 'Internal server error' }, 500);
+  }
+}

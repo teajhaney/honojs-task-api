@@ -4,7 +4,7 @@ import { initDatabase } from './database/db';
 import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import { loginUser, registerUser } from './controllers/auth';
-import { createTask } from './controllers/tasks';
+import { createTask, getSingleTask, getTasks } from './controllers/tasks';
 
 import { z } from 'zod';
 import { zValidator } from '@hono/zod-validator';
@@ -34,7 +34,7 @@ const loginUserSchema = z.object({
 const tasksSchema = z.object({
   title: z.string().min(1).max(100),
   description: z.string().optional(),
-//   user_id: z.number().int().positive(),
+  //   user_id: z.number().int().positive(),
 });
 
 //registred route
@@ -49,7 +49,11 @@ app.get('/', c => {
 });
 
 //task routes
-app.post('/tasks', auth, zValidator('json', tasksSchema), (c)=>createTask(c,db));
+app.post('/tasks', auth, zValidator('json', tasksSchema), c =>
+  createTask(c, db)
+);
+app.get('/tasks', auth, c => getTasks(c, db));
+app.get('/tasks/:id', auth, c => getSingleTask(c, db));
 
 app.get('/db-test', c => {
   const result = db.query('SELECT sqlite_version()').get();
